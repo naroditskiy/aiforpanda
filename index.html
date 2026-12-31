@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#FAF6EF">
+<title>AI for Panda</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%BC%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#FAF6EF; --ink:#1E1E1E; --soft:#4B463F; --muted:#8A8377; --line:#E9E2D6;
+  --lion:#F2A93B; --lion-deep:#D9822B; --bamboo:#6FAE75; --blush:#F4A7A0; --r:22px;
+  --font: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--font);-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}
+button{-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+#app{min-height:100%;display:flex;flex-direction:column;align-items:center;padding:24px 20px 40px}
+.wrap{width:100%;max-width:600px}
+h1{font-size:34px;line-height:1.1;letter-spacing:-.02em;margin:0 0 8px;font-weight:800}
+.sub{color:var(--muted);margin:0}
+
+/* inputs and buttons */
+input[type=password],input[type=text],textarea{width:100%;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:13px 15px;outline:none;transition:border-color .15s;resize:vertical}
+input:focus,textarea:focus{border-color:var(--ink)}
+::placeholder{color:#B9B2A5}
+.btn{border:1.5px solid var(--ink);background:var(--ink);color:#fff;border-radius:14px;padding:12px 22px;font-weight:700;cursor:pointer;transition:transform .12s, opacity .15s;white-space:nowrap}
+.btn:active{transform:scale(.96)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn[disabled]{opacity:.3;cursor:default}
+.btn:focus-visible,.chip:focus-visible,.opt:focus-visible,.mcard:focus-visible,.row:focus-visible,.link:focus-visible{outline:2px solid var(--lion);outline-offset:3px}
+
+/* gate */
+.gate{margin:auto;text-align:center;max-width:380px;width:100%;padding-bottom:6vh}
+.duo{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:22px}
+.duo .face{width:108px;height:108px}
+.duo .heart{width:22px;height:22px;color:#E8756B;animation:beat 1.6s ease-in-out infinite}
+.float{animation:float 4s ease-in-out infinite}
+.float.b{animation-delay:-2s}
+.gate .sub{margin-bottom:26px}
+.gate form{display:flex;gap:8px}
+.err{color:#C4533F;min-height:1.5em;margin:10px 0 0;font-size:15px}
+
+/* home */
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:38px}
+.brand{display:flex;align-items:center;gap:6px;font-weight:800}
+.brand svg{width:34px;height:34px}
+.brand span{margin-left:4px}
+.bamboo{background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:4px 13px;font-weight:700;position:relative;white-space:nowrap}
+.plus{position:absolute;right:8px;top:-6px;color:var(--bamboo);font-weight:800;pointer-events:none;animation:rise 1.1s ease-out forwards}
+.path{display:flex;align-items:center;margin:28px 0 30px}
+.dot{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:#fff;display:grid;place-items:center;font-size:14px;font-weight:700;color:var(--muted);flex:none}
+.dot svg{width:17px;height:17px}
+.dot.now{border-color:var(--ink);color:var(--ink);box-shadow:0 0 0 5px rgba(242,169,59,.28)}
+.dot.done{background:var(--bamboo);border-color:var(--bamboo);color:#fff}
+.seg{flex:1;height:2px;background:var(--line)}
+.seg.done{background:var(--bamboo)}
+.mcard{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:var(--r);padding:24px;cursor:pointer;position:relative;transition:transform .18s, box-shadow .18s;margin-bottom:14px}
+.mcard:hover{transform:translateY(-3px);box-shadow:0 16px 30px -20px rgba(30,30,30,.4)}
+.mcard .when{display:block;color:var(--muted);font-size:15px}
+.mcard .h{display:block;margin:6px 0 16px;font-size:25px;line-height:1.2;font-weight:800;letter-spacing:-.01em}
+.mcard .meta{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.mcard .count{color:var(--muted);font-size:15px}
+.mcard .go{background:var(--ink);color:#fff;border-radius:999px;padding:8px 18px;font-weight:700}
+.mcard .peek{position:absolute;right:22px;top:-30px;width:58px;height:58px;transition:transform .25s}
+.mcard:hover .peek{transform:translateY(-5px) rotate(-6deg)}
+.stamp{position:absolute;top:-14px;right:20px;color:var(--bamboo);border:2px solid var(--bamboo);border-radius:10px;padding:1px 10px;font-weight:800;transform:rotate(7deg);font-size:14px;display:flex;gap:6px;align-items:center;background:#fff}
+.stamp svg{width:14px;height:14px}
+.label{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:34px 0 8px;font-weight:700}
+.row{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:transparent;border:0;border-top:1.5px solid var(--line);padding:13px 4px;cursor:pointer;color:var(--muted)}
+.row .n{width:28px;height:28px;border-radius:50%;background:#F1EBDF;display:grid;place-items:center;font-size:13px;font-weight:700;flex:none}
+.row .d{flex:1;color:var(--soft)}
+.row .secret{font-size:15px}
+.row svg{width:17px;height:17px;flex:none}
+.foot{text-align:center;color:var(--muted);font-size:14px;margin:36px 0 0}
+
+/* deck */
+.deck{display:flex;flex-direction:column;min-height:calc(100vh - 64px);min-height:calc(100dvh - 64px)}
+.bar{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+.link{background:none;border:0;padding:6px 0;cursor:pointer;color:var(--muted);font-weight:700;white-space:nowrap}
+.segs{flex:1;display:flex;gap:6px}
+.segs i{flex:1;height:6px;border-radius:3px;background:var(--line);transition:background .3s}
+.segs i.on{background:var(--lion)}
+.slide{background:#fff;border:1.5px solid var(--line);border-radius:var(--r);padding:26px 26px 28px;flex:1}
+.slide.fwd{animation:inR .34s cubic-bezier(.2,.8,.2,1)}
+.slide.back{animation:inL .34s cubic-bezier(.2,.8,.2,1)}
+.kicker{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px;font-weight:700}
+.kicker svg{width:42px;height:42px}
+.slide h2{font-size:29px;line-height:1.15;letter-spacing:-.02em;margin:16px 0 10px;font-weight:800}
+.lead{margin:0 0 16px;color:var(--soft)}
+.points{list-style:none;padding:0;margin:0 0 20px;display:grid;gap:10px}
+.points li{padding-left:24px;position:relative}
+.points li::before{content:"";position:absolute;left:3px;top:.55em;width:9px;height:9px;border-radius:50%;background:var(--lion)}
+.field{display:grid;gap:7px;margin-top:16px}
+.field>span{font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:9px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:9px 15px;cursor:pointer;transition:background .15s, color .15s, border-color .15s, transform .15s}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff;transform:scale(1.04)}
+.opts{display:grid;gap:9px}
+.opt{display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);border-radius:14px;padding:13px 15px;background:#fff;cursor:pointer;text-align:left;transition:border-color .15s}
+.opt .mark{width:20px;height:20px;border-radius:50%;border:1.5px solid #CFC7B8;flex:none;transition:border .15s, background .15s}
+.opt small{color:var(--muted);margin-left:auto;font-size:14px}
+.opt.on{border-color:var(--ink)}
+.opt.on .mark{border:6px solid var(--ink)}
+.opt.check .mark{border-radius:6px;display:grid;place-items:center}
+.opt.check.on{border-color:var(--line)}
+.opt.check.on .mark{background:var(--bamboo);border:1.5px solid var(--bamboo)}
+.opt.check.on .mark::after{content:"";width:9px;height:5px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+.opt.check.on .txt{color:var(--muted);text-decoration:line-through}
+.other{margin-top:9px}
+.saved{display:block;color:var(--muted);font-size:14px;margin-top:12px}
+.win{display:flex;align-items:center;gap:12px;margin-top:18px;padding:14px 16px;border-radius:16px;background:#F3F8F1;border:1.5px solid #D5E7D4;animation:pop .4s cubic-bezier(.2,1.4,.4,1)}
+.win svg{width:44px;height:44px;flex:none}
+.win svg+svg{margin-left:-20px}
+.win b{display:block}
+.win span{color:var(--soft);font-size:15px}
+.nav{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:16px}
+.nav .right{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;margin-left:auto}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:15px;font-weight:600;animation:toast 2.4s ease forwards;pointer-events:none;white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.shake{animation:shake .4s}
+
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.22)}}
+@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+@keyframes inR{from{opacity:0;transform:translateX(36px)}}
+@keyframes inL{from{opacity:0;transform:translateX(-36px)}}
+@keyframes pop{from{opacity:0;transform:scale(.9)}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}25%{opacity:1}to{opacity:0;transform:translateY(-22px)}}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,10px)}12%,82%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,0)}}
+@media (max-width:480px){
+  h1{font-size:30px}
+  .slide{padding:22px 20px 24px}
+  .slide h2{font-size:25px}
+  .mcard .h{font-size:22px}
+  .row .secret{display:none}
+  .btn{padding:12px 17px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="lion" viewBox="0 0 120 120">
+      <g fill="#D9822B">
+        <circle cx="60" cy="62" r="44"/>
+        <circle cx="60" cy="18" r="13"/><circle cx="82" cy="23.9" r="13"/><circle cx="98.1" cy="40" r="13"/>
+        <circle cx="104" cy="62" r="13"/><circle cx="98.1" cy="84" r="13"/><circle cx="82" cy="100.1" r="13"/>
+        <circle cx="60" cy="106" r="13"/><circle cx="38" cy="100.1" r="13"/><circle cx="21.9" cy="84" r="13"/>
+        <circle cx="16" cy="62" r="13"/><circle cx="21.9" cy="40" r="13"/><circle cx="38" cy="23.9" r="13"/>
+      </g>
+      <circle cx="35" cy="37" r="11" fill="#F6C453"/><circle cx="85" cy="37" r="11" fill="#F6C453"/>
+      <circle cx="35" cy="37" r="5.5" fill="#D9822B"/><circle cx="85" cy="37" r="5.5" fill="#D9822B"/>
+      <circle cx="60" cy="64" r="33" fill="#F6C453"/>
+      <circle cx="41" cy="73" r="5" fill="#F2915A" opacity=".45"/><circle cx="79" cy="73" r="5" fill="#F2915A" opacity=".45"/>
+      <circle cx="48" cy="60" r="3.8" fill="#2A2118"/><circle cx="72" cy="60" r="3.8" fill="#2A2118"/>
+      <ellipse cx="60" cy="77" rx="13" ry="10" fill="#FCE9B8"/>
+      <path d="M55 71h10l-5 6z" fill="#6B3F1D" stroke="#6B3F1D" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M60 78v3M60 81q-4 4-8 1M60 81q4 4 8 1" fill="none" stroke="#6B3F1D" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="panda" viewBox="0 0 120 120">
+      <circle cx="29" cy="33" r="15" fill="#1E1E1E"/><circle cx="91" cy="33" r="15" fill="#1E1E1E"/>
+      <circle cx="60" cy="66" r="42" fill="#fff" stroke="#1E1E1E" stroke-width="2.5"/>
+      <ellipse cx="43" cy="62" rx="10" ry="13" transform="rotate(18 43 62)" fill="#1E1E1E"/>
+      <ellipse cx="77" cy="62" rx="10" ry="13" transform="rotate(-18 77 62)" fill="#1E1E1E"/>
+      <circle cx="45" cy="61" r="4" fill="#fff"/><circle cx="75" cy="61" r="4" fill="#fff"/>
+      <circle cx="46" cy="61" r="2" fill="#1E1E1E"/><circle cx="74" cy="61" r="2" fill="#1E1E1E"/>
+      <circle cx="33" cy="83" r="5" fill="#F4A7A0" opacity=".6"/><circle cx="87" cy="83" r="5" fill="#F4A7A0" opacity=".6"/>
+      <ellipse cx="60" cy="78" rx="5" ry="3.5" fill="#1E1E1E"/>
+      <path d="M60 81.5v2.5M60 84q-4 4-8 1M60 84q4 4 8 1" fill="none" stroke="#1E1E1E" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="paw" viewBox="0 0 24 24">
+      <g fill="currentColor"><ellipse cx="12" cy="16" rx="5.2" ry="4.2"/><circle cx="5.6" cy="10.4" r="2.3"/><circle cx="9.8" cy="6.4" r="2.3"/><circle cx="14.2" cy="6.4" r="2.3"/><circle cx="18.4" cy="10.4" r="2.3"/></g>
+    </symbol>
+    <symbol id="lock" viewBox="0 0 24 24">
+      <rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor"/>
+      <path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/>
+    </symbol>
+    <symbol id="heart" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 8a4.3 4.3 0 0 1 7.5 2.5c0 5.4-7.5 10-7.5 10z"/>
+    </symbol>
+  </defs>
+</svg>
+
+<main id="app"></main>
+<canvas id="confetti"></canvas>
+
+<script>const PAYLOAD = {"iter":250000,"salt":"1ltedMrmPsDG+os4loNJVQ==","iv":"yOXhLwEvzqPKWuwY","ct":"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"};</script>
+<script>
+(() => {
+  const app = document.getElementById('app');
+  const STORE = 'afp.v1';
+  const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const DONE_BONUS = 3;
+
+  let course = null;
+  let view = { name: 'gate' };
+  let state = load();
+
+  /* ---------- storage ---------- */
+  function load() {
+    const base = { pw: '', answers: {}, seen: {}, done: {} };
+    try { return Object.assign(base, JSON.parse(localStorage.getItem(STORE) || '{}')); } catch { return base; }
+  }
+  function save() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch {} }
+  function ans(mid, i) {
+    const m = state.answers[mid] || (state.answers[mid] = {});
+    return m[i] || (m[i] = {});
+  }
+
+  /* ---------- password: the course data is encrypted with it ---------- */
+  const bytes = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  const norm = (s) => s.toLowerCase().replace(/\s+/g, '');
+  async function unlock(pw) {
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(norm(pw)), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: bytes(PAYLOAD.salt), iterations: PAYLOAD.iter, hash: 'SHA-256' },
+      base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(PAYLOAD.iv) }, key, bytes(PAYLOAD.ct));
+    return JSON.parse(new TextDecoder().decode(plain));
+  }
+
+  /* ---------- helpers ---------- */
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const icon = (id, cls) => `<svg class="${cls || ''}" aria-hidden="true"><use href="#${id}"/></svg>`;
+  const parseDate = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+  const fmtDate = (d) => `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`;
+  const meeting = (id) => course.meetings.find((m) => String(m.id) === String(id));
+  const seenOf = (id) => state.seen[id] || [];
+
+  function bamboo() {
+    return course.meetings.reduce((n, m) => n + seenOf(m.id).length + (state.done[m.id] ? DONE_BONUS : 0), 0);
+  }
+  function nextLine() {
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    for (const m of course.meetings) {
+      const d = parseDate(m.date);
+      const days = Math.round((d - today) / 864e5);
+      if (days < 0 || (days === 0 && now.getHours() >= 14)) continue;
+      const when = days === 0 ? 'today' : days === 1 ? 'tomorrow' : `in ${days} days`;
+      return `Meeting ${m.id} is ${when}, on ${fmtDate(d)}.`;
+    }
+    return 'All seven meetings are done.';
+  }
+  function toast(text) {
+    document.querySelectorAll('.toast').forEach((t) => t.remove());
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.textContent = text;
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 2500);
+  }
+  function shake(el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+  function plus(n) {
+    const b = app.querySelector('.bamboo');
+    if (!b) return;
+    const p = document.createElement('span');
+    p.className = 'plus';
+    p.textContent = `+${n}`;
+    b.appendChild(p);
+    setTimeout(() => p.remove(), 1200);
+  }
+  function confetti() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const c = document.getElementById('confetti');
+    const x = c.getContext('2d');
+    const W = (c.width = innerWidth), H = (c.height = innerHeight);
+    const cols = ['#F2A93B', '#6FAE75', '#1E1E1E', '#F4A7A0', '#D9822B'];
+    const ps = Array.from({ length: 130 }, () => ({
+      x: W / 2 + (Math.random() - 0.5) * Math.min(W, 600) * 0.5, y: H * 0.4,
+      vx: (Math.random() - 0.5) * 15, vy: -Math.random() * 14 - 4,
+      s: Math.random() * 7 + 5, r: Math.random() * 6, c: cols[(Math.random() * cols.length) | 0],
+    }));
+    let t = 0;
+    (function tick() {
+      x.clearRect(0, 0, W, H);
+      for (const p of ps) {
+        p.vy += 0.35; p.x += p.vx; p.y += p.vy; p.r += 0.2;
+        x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c;
+        x.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.6); x.restore();
+      }
+      if (++t < 160) requestAnimationFrame(tick); else x.clearRect(0, 0, W, H);
+    })();
+  }
+
+  /* ---------- views ---------- */
+  function gateHTML() {
+    return `<div class="gate">
+      <div class="duo">${icon('lion', 'face float')}${icon('heart', 'heart')}${icon('panda', 'face float b')}</div>
+      <h1>AI for Panda</h1>
+      <p class="sub">A gift from Lion. Password, please.</p>
+      <form>
+        <input type="password" placeholder="Password" aria-label="Password" autocomplete="current-password" autocapitalize="none" autofocus>
+        <button class="btn">Enter</button>
+      </form>
+      <p class="err" role="alert"></p>
+    </div>`;
+  }
+
+  function bambooHTML() { return `<div class="bamboo" title="Bamboo earned">🎋 <b>${bamboo()}</b></div>`; }
+
+  function cardHTML(m) {
+    const seen = seenOf(m.id).length, done = !!state.done[m.id];
+    const cta = done ? 'Review' : seen ? 'Continue' : 'Start';
+    return `<button class="mcard" data-open="${m.id}">
+      ${done ? `<span class="stamp">${icon('paw')}Done</span>` : icon('panda', 'peek')}
+      <span class="when">Meeting ${m.id} · ${fmtDate(parseDate(m.date))} · ${esc(course.time)}</span>
+      <span class="h">${esc(m.title)}</span>
+      <span class="meta"><span class="count">${m.cards.length} cards and homework</span><span class="go">${cta}</span></span>
+    </button>`;
+  }
+
+  function homeHTML() {
+    const ms = course.meetings;
+    const open = ms.filter((m) => m.cards), locked = ms.filter((m) => !m.cards);
+    const cur = open.find((m) => !state.done[m.id]);
+    const path = ms.map((m, i) => {
+      const done = !!state.done[m.id];
+      const seg = i ? `<span class="seg${state.done[ms[i - 1].id] ? ' done' : ''}"></span>` : '';
+      const cls = done ? ' done' : cur && cur.id === m.id ? ' now' : '';
+      return `${seg}<span class="dot${cls}">${done ? icon('paw') : m.id}</span>`;
+    }).join('');
+    return `<div class="wrap">
+      <header class="top">
+        <div class="brand">${icon('lion')}${icon('panda')}<span>${esc(course.title)}</span></div>
+        ${bambooHTML()}
+      </header>
+      <h1>Hello, Panda.</h1>
+      <p class="sub">${esc(course.tagline)}<br>${esc(nextLine())}</p>
+      <div class="path" aria-label="Progress through the seven meetings">${path}</div>
+      ${open.map(cardHTML).join('')}
+      ${locked.length ? `<h3 class="label">Coming up</h3>
+      <div>${locked.map((m) => `<button class="row" data-locked="${m.id}">
+        <span class="n">${m.id}</span>
+        <span class="d">${fmtDate(parseDate(m.date))} · ${esc(course.time)}</span>
+        <span class="secret">Secret for now</span>${icon('lock')}
+      </button>`).join('')}</div>` : ''}
+      <p class="foot">Made by Lion, for Panda.</p>
+    </div>`;
+  }
+
+  const bodies = {
+    note(c, a) {
+      return `${c.points ? `<ul class="points">${c.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
+        ${c.ask ? `<label class="field"><span>${esc(c.ask)}</span>
+          <input type="text" data-k="ask" value="${esc(a.ask)}" placeholder="${esc(c.placeholder || '')}"></label>` : ''}`;
+    },
+    chips(c, a) {
+      const sel = a.sel || [];
+      return `<div class="chips">${c.options.map((o) =>
+        `<button type="button" class="chip${sel.includes(o) ? ' on' : ''}" data-chip="${esc(o)}" aria-pressed="${sel.includes(o)}">${esc(o)}</button>`).join('')}</div>`;
+    },
+    pick(c, a) {
+      const opt = (value, label, note) => `<button type="button" class="opt${a.choice === value ? ' on' : ''}" data-pick="${esc(value)}">
+        <span class="mark"></span><span class="txt">${esc(label)}</span>${note ? `<small>${esc(note)}</small>` : ''}</button>`;
+      return `<div class="opts">${c.options.map((o) => opt(o.label, o.label, o.note)).join('')}
+        ${c.other ? opt('__other', c.other) : ''}</div>
+        ${c.other ? `<div class="other" ${a.choice === '__other' ? '' : 'hidden'}>
+          <input type="text" data-k="other" value="${esc(a.other)}" placeholder="Your problem"></div>` : ''}`;
+    },
+    steps(c, a) {
+      const ck = a.checked || [];
+      return `<div class="opts">${c.steps.map((s, i) =>
+        `<button type="button" class="opt check${ck.includes(i) ? ' on' : ''}" data-step="${i}" aria-pressed="${ck.includes(i)}">
+          <span class="mark"></span><span class="txt">${esc(s)}</span></button>`).join('')}</div>`;
+    },
+    homework(c, a, m) {
+      return `${c.questions.map((q, i) => `<label class="field"><span>${esc(q.label)}</span>
+          <textarea data-k="q${i}" rows="${q.rows || 3}" placeholder="${esc(q.placeholder || '')}">${esc(a['q' + i])}</textarea></label>`).join('')}
+        <span class="saved">Your answers are saved on this device as you type.</span>
+        ${state.done[m.id] ? `<div class="win">${icon('lion')}${icon('panda')}
+          <div><b>Meeting ${m.id} complete.</b><span>Lion is proud of you. +${DONE_BONUS} bamboo.</span></div></div>` : ''}`;
+    },
+  };
+
+  function deckHTML(dir) {
+    const m = meeting(view.id), i = view.i, c = m.cards[i], a = ans(m.id, i);
+    const last = i === m.cards.length - 1, done = !!state.done[m.id];
+    const right = !last ? `<button class="btn" data-act="next">Next</button>`
+      : done ? `<button class="btn ghost" data-act="copy">Copy answers</button><button class="btn" data-act="home">Finish</button>`
+      : `<button class="btn" data-act="done" ${(a.q0 || '').trim() ? '' : 'disabled'}>Homework done</button>`;
+    return `<div class="wrap deck">
+      <header class="bar">
+        <button class="link" data-act="home">Home</button>
+        <div class="segs">${m.cards.map((_, n) => `<i class="${n <= i ? 'on' : ''}"></i>`).join('')}</div>
+        ${bambooHTML()}
+      </header>
+      <section class="slide ${dir || ''}">
+        <div class="kicker">${icon(c.who === 'panda' ? 'panda' : 'lion')}<span>Meeting ${m.id} · Card ${i + 1} of ${m.cards.length}</span></div>
+        <h2>${esc(c.title)}</h2>
+        ${c.lead ? `<p class="lead">${esc(c.lead)}</p>` : ''}
+        ${bodies[c.type](c, a, m)}
+      </section>
+      <footer class="nav">
+        ${i ? `<button class="btn ghost" data-act="prev">Back</button>` : ''}
+        <div class="right">${right}</div>
+      </footer>
+    </div>`;
+  }
+
+  function render(dir) {
+    if (view.name === 'gate') app.innerHTML = gateHTML();
+    else if (view.name === 'home') app.innerHTML = homeHTML();
+    else {
+      const seen = state.seen[view.id] || (state.seen[view.id] = []);
+      const fresh = !seen.includes(view.i);
+      if (fresh) { seen.push(view.i); save(); }
+      app.innerHTML = deckHTML(dir);
+      if (fresh) plus(1);
+    }
+    if (dir !== 'stay') window.scrollTo(0, 0);
+  }
+
+  /* ---------- actions ---------- */
+  const actions = {
+    home() { view = { name: 'home' }; render(); },
+    next() { const m = meeting(view.id); if (view.i < m.cards.length - 1) { view.i++; render('fwd'); } },
+    prev() { if (view.i > 0) { view.i--; render('back'); } },
+    done() {
+      state.done[view.id] = true; save();
+      render('stay'); plus(DONE_BONUS); confetti();
+      const win = app.querySelector('.win');
+      if (win) win.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    },
+    copy() {
+      const m = meeting(view.id);
+      const lines = [`${course.title}, meeting ${m.id}: ${m.title}`];
+      m.cards.forEach((c, i) => {
+        const a = ans(m.id, i);
+        if (c.type === 'note' && a.ask) lines.push('', c.ask, a.ask);
+        if (c.type === 'chips' && (a.sel || []).length) lines.push('', c.title, a.sel.join(', '));
+        if (c.type === 'pick' && a.choice) lines.push('', c.title, a.choice === '__other' ? (a.other || '') : a.choice);
+        if (c.type === 'homework') c.questions.forEach((q, n) => lines.push('', q.label, a['q' + n] || ''));
+      });
+      const text = lines.join('\n');
+      (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject())
+        .then(() => toast('Answers copied. Send them to Lion.'), () => toast('Could not copy on this browser.'));
+    },
+  };
+
+  app.addEventListener('click', (e) => {
+    const t = e.target.closest('button');
+    if (!t || t.disabled) return;
+    const d = t.dataset;
+    if (d.open) {
+      const m = meeting(d.open), seen = seenOf(m.id);
+      view = { name: 'deck', id: m.id, i: state.done[m.id] || !seen.length ? 0 : Math.max(...seen) };
+      render('fwd');
+    } else if (d.locked) {
+      shake(t); toast('Still a secret. Lion is working on it.');
+    } else if (d.chip !== undefined) {
+      const a = ans(view.id, view.i), sel = a.sel || (a.sel = []), n = sel.indexOf(d.chip);
+      n < 0 ? sel.push(d.chip) : sel.splice(n, 1);
+      t.classList.toggle('on', n < 0); t.setAttribute('aria-pressed', n < 0); save();
+    } else if (d.pick !== undefined) {
+      ans(view.id, view.i).choice = d.pick; save();
+      app.querySelectorAll('[data-pick]').forEach((b) => b.classList.toggle('on', b === t));
+      const o = app.querySelector('.other');
+      if (o) { o.hidden = d.pick !== '__other'; if (!o.hidden) o.querySelector('input').focus(); }
+    } else if (d.step !== undefined) {
+      const a = ans(view.id, view.i), ck = a.checked || (a.checked = []), s = +d.step, n = ck.indexOf(s);
+      n < 0 ? ck.push(s) : ck.splice(n, 1);
+      t.classList.toggle('on', n < 0); t.setAttribute('aria-pressed', n < 0); save();
+      if (n < 0 && ck.length === meeting(view.id).cards[view.i].steps.length) toast('Every step done. Your first agent works.');
+    } else if (d.act && actions[d.act]) {
+      actions[d.act]();
+    }
+  });
+
+  app.addEventListener('input', (e) => {
+    const k = e.target.dataset.k;
+    if (!k || view.name !== 'deck') return;
+    ans(view.id, view.i)[k] = e.target.value; save();
+    if (k === 'q0') { const b = app.querySelector('[data-act="done"]'); if (b) b.disabled = !e.target.value.trim(); }
+  });
+
+  app.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const input = e.target.querySelector('input'), err = app.querySelector('.err');
+    try {
+      if (!window.crypto || !crypto.subtle) throw new Error('insecure');
+      course = await unlock(input.value);
+      state.pw = input.value; save();
+      view = { name: 'home' }; render();
+    } catch (ex) {
+      err.textContent = ex.message === 'insecure' ? 'This page needs to be opened over https.' : 'Not quite. Try again.';
+      shake(e.target); input.select();
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (view.name !== 'deck' || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+    if (e.key === 'ArrowRight') actions.next();
+    if (e.key === 'ArrowLeft') actions.prev();
+  });
+
+  let touch = null;
+  app.addEventListener('touchstart', (e) => { touch = /INPUT|TEXTAREA/.test(e.target.tagName) ? null : e.touches[0]; }, { passive: true });
+  app.addEventListener('touchend', (e) => {
+    if (!touch || view.name !== 'deck') return;
+    const dx = e.changedTouches[0].clientX - touch.clientX, dy = e.changedTouches[0].clientY - touch.clientY;
+    touch = null;
+    if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 2) dx < 0 ? actions.next() : actions.prev();
+  }, { passive: true });
+
+  /* ---------- start ---------- */
+  (async () => {
+    if (state.pw) {
+      try { course = await unlock(state.pw); view = { name: 'home' }; } catch { state.pw = ''; save(); }
+    }
+    render();
+  })();
+})();
+</script>
+</body>
+</html>
